@@ -1,0 +1,9 @@
+pnpm-lock.yaml
+dist
+coverage
+src/generated
+openspec
+.agents
+.claude
+.cursor
+*.md
