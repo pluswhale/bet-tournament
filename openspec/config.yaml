@@ -1,0 +1,24 @@
+schema: spec-driven
+
+context: |
+  Service: betting tournament. It consumes bet.settled and bet.rollback events
+  from RabbitMQ, turns winnings into tournament points and serves a leaderboard
+  (top 100 plus the caller's position) over HTTP.
+  Stack: Node.js 24, NestJS 12 (ESM) on Fastify, PostgreSQL 17 with Prisma 7,
+  RabbitMQ 4 (amqplib + amqp-connection-manager), Vitest, Testcontainers, Docker.
+  Domain rules that must never break:
+    - money is decimal, never float; points are integers;
+    - every event is idempotent by betId; the order of events does not matter;
+    - a message is acked only after its database transaction commits;
+    - a rollback reverses exactly what was awarded, never a recomputed amount.
+  Open product questions and their answers live in DECISIONS.md (Russian).
+  Commits follow Conventional Commits.
+
+rules:
+  proposal:
+    - State the problem, what changes, and what is explicitly out of scope.
+    - Link every product assumption to an entry in DECISIONS.md.
+  design:
+    - Name the failure modes (duplicates, reordering, crashes between commit and ack) and how each is handled.
+  tasks:
+    - Each task is small enough for one commit and names how it is verified.
