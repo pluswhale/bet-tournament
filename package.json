@@ -22,7 +22,9 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "format:check": "prettier --check .",
     "postinstall": "prisma generate",
-    "prebuild": "prisma generate"
+    "prebuild": "prisma generate",
+    "producer": "node scripts/producer.ts",
+    "scores:rebuild": "docker compose exec -T postgres psql -U tournament -d tournament -v ON_ERROR_STOP=1 -f - < scripts/rebuild-scores.sql"
   },
   "dependencies": {
     "@fastify/helmet": "^13.2.1",
