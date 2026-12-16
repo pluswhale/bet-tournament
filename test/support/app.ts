@@ -24,9 +24,11 @@ export async function createTestApp(
     CONSUMER_ENABLED: String(options.consumer ?? true),
     RABBITMQ_PREFETCH: '20',
     SHUTDOWN_GRACE_MS: '2000',
+    THROTTLE_LIMIT: '10000',
     ...options.env,
   });
   const { AppModule } = await import('../../src/app.module.js');
+  const { configureApp } = await import('../../src/app.setup.js');
 
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
@@ -39,6 +41,7 @@ export async function createTestApp(
       }),
     },
   );
+  await configureApp(app);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();
   return app;
