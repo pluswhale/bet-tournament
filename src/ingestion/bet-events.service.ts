@@ -14,7 +14,7 @@ import {
   type RollbackOutcome,
   type SettleOutcome,
 } from './bet-events.repository.js';
-import { CLOCK, type Clock } from './clock.js';
+import { CLOCK, type Clock } from '../common/clock.js';
 import { BET_ROLLBACK, BET_SETTLED } from './event-types.js';
 
 export type EventOutcome = SettleOutcome | RollbackOutcome;

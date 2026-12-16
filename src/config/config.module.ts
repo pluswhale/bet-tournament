@@ -1,5 +1,6 @@
 import { Global, Module } from '@nestjs/common';
 import { ConfigModule, ConfigService } from '@nestjs/config';
+import { CLOCK, type Clock } from '../common/clock.js';
 import { envSchema, type Env } from './env.schema.js';
 import {
   loadTournamentConfig,
@@ -16,6 +17,7 @@ import {
     }),
   ],
   providers: [
+    { provide: CLOCK, useValue: (() => new Date()) satisfies Clock },
     {
       provide: TOURNAMENT_CONFIG,
       inject: [ConfigService],
@@ -25,6 +27,6 @@ import {
         ),
     },
   ],
-  exports: [TOURNAMENT_CONFIG],
+  exports: [TOURNAMENT_CONFIG, CLOCK],
 })
 export class AppConfigModule {}
