@@ -20,7 +20,7 @@ services:
   rabbitmq:
     image: rabbitmq:4-management-alpine
     environment:
-      # The default guest user can only connect from localhost.
+      # A service user instead of the well-known guest account.
       RABBITMQ_DEFAULT_USER: tournament
       RABBITMQ_DEFAULT_PASS: tournament
     ports:
