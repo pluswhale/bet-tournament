@@ -27,10 +27,10 @@ are in `DECISIONS.md` (Russian). Read it before you change behaviour.
 - `src/config` - typed configuration, validated at startup.
 - `src/scoring` - pure domain logic: currency conversion and points. No I/O.
 - `src/ingestion` - RabbitMQ topology, consumer, retries and dead-lettering, event handlers.
-- `src/leaderboard` - HTTP API for the leaderboard.
-- `src/database` - Prisma service.
-- `src/observability` - health checks and Prometheus metrics.
-- `prisma/` - schema and migrations. `scripts/producer` - test event producer.
+- `src/leaderboard` - HTTP API for the leaderboard; `src/http` - rate limiting; `src/app.setup.ts` - Helmet and Swagger.
+- `src/database` - Prisma service. `src/messaging` - the shared RabbitMQ connection.
+- `src/observability` - health checks and Prometheus metrics. `src/common` - the injectable clock.
+- `prisma/` - schema and migrations. `scripts/producer.ts` - test event producer. `scripts/rebuild-scores.sql` - rebuilds totals.
 - `openspec/` - specs (`specs/`) and change proposals (`changes/`).
 
 ## How work is done here
