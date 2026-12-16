@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum BetStatus {
+  SETTLED
+  ROLLED_BACK
+}
+
+/// One row per bet and tournament. A rollback that arrives before its bet
+/// creates a tombstone row: status ROLLED_BACK, no settlement data (D-13).
+model Bet {
+  tournamentId   String    @map("tournament_id")
+  betId          String    @map("bet_id")
+  playerId       String?   @map("player_id")
+  status         BetStatus
+  currency       String?
+  stake          Decimal?  @db.Decimal(38, 8)
+  winAmount      Decimal?  @map("win_amount") @db.Decimal(38, 8)
+  /// Rate applied when the bet was settled; a rollback never recomputes it (D-05).
+  rateToUsd      Decimal?  @map("rate_to_usd") @db.Decimal(38, 8)
+  winUsd         Decimal?  @map("win_usd") @db.Decimal(38, 8)
+  points         BigInt    @default(0)
+  /// Why a settled bet gives no points even though it won, e.g. outside_window (D-07).
+  excludedReason String?   @map("excluded_reason")
+  settledAt      DateTime? @map("settled_at") @db.Timestamptz(3)
+  rolledBackAt   DateTime? @map("rolled_back_at") @db.Timestamptz(3)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([tournamentId, betId])
+  @@index([tournamentId, playerId])
+  @@map("bets")
+}
+
+/// Projection over bets: rebuilt from them at any time (D-28).
+model PlayerScore {
+  tournamentId String    @map("tournament_id")
+  playerId     String    @map("player_id")
+  points       BigInt    @default(0)
+  /// settled_at of the latest bet that gave points: the tie-breaker (D-20).
+  reachedAt    DateTime? @map("reached_at") @db.Timestamptz(3)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@id([tournamentId, playerId])
+  @@index([tournamentId, points(sort: Desc), reachedAt, playerId], map: "player_scores_ranking_idx")
+  @@map("player_scores")
+}
