@@ -5,6 +5,11 @@ export default defineConfig({
   test: {
     globals: true,
     root: './',
-    include: ['**/*.e2e-spec.ts'],
+    include: ['test/**/*.e2e-spec.ts'],
+    globalSetup: ['test/support/global-setup.ts'],
+    // Files share one database and one broker.
+    fileParallelism: false,
+    testTimeout: 30_000,
+    hookTimeout: 120_000,
   },
 });
