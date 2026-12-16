@@ -45,3 +45,20 @@ jobs:
       - run: pnpm install --frozen-lockfile
       # Testcontainers starts PostgreSQL and RabbitMQ on the runner's Docker.
       - run: pnpm test:e2e
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    needs: check
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: runtime
+          push: false
+          tags: bet-tournament:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
